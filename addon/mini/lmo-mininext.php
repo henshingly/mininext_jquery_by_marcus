@@ -1,7 +1,7 @@
 <?php
 /** Liga Manager Online 4
   *
-  * http://lmo.sourceforge.net/
+  * https://github.com/henshingly/lmo_php8/
   *
   * This program is free software; you can redistribute it and/or
   * modify it under the terms of the GNU General Public License as
@@ -21,6 +21,12 @@ require_once(__DIR__ . '/../../init.php');
 require_once(PATH_TO_ADDONDIR . '/classlib/ini.php');
 
 $template_folder = PATH_TO_TEMPLATEDIR . '/mini/';
+// Array-Parameter (z.B. ?file[]=x) verwerfen
+foreach (['mini_template', 'file', 'folder', 'a', 'b'] as $mini_getkey) {
+    if (isset($_GET[$mini_getkey]) && !is_string($_GET[$mini_getkey])) {
+        unset($_GET[$mini_getkey]);
+    }
+}
 
 $mini_standardTemplate = isset($cfgarray['mini']['standardTemplate']) ? $cfgarray['mini']['standardTemplate'] : 'mininext.tpl.php';  // Templatefile
 //for security reasons .. will be deleted - so only templates within the template path are possible
@@ -79,6 +85,9 @@ if ($mini_anzahlSpiele < 1) {
 $file = isset($_GET['file']) ? $_GET['file'] : (isset($file) ? $file : null);
 $archivFolder = isset($_GET['folder']) ? $_GET['folder'] : (isset($folder) ? $folder : basename($ArchivDir));  // Default
 
+if (!is_string($archivFolder)) {
+    $archivFolder = basename($ArchivDir);
+}
 if (substr($archivFolder, -1) != '/') {
     $archivFolder .= '/';
 }
@@ -90,7 +99,21 @@ if (str_contains($archivFolder, '../')) {
 $a = isset($_GET['a']) ? $_GET['a'] : (isset($a) ? $a : null);  // No. of Team 'a' (if not specified, favTeam is used)
 $b = isset($_GET['b']) ? $_GET['b'] : (isset($b) ? $b : null);  // No. of Team 'b' (if not specified, next opponent of Team 'a' is used)
 
-$mini_cache_refresh = isset($mini_cache_refresh) ? $mini_cache_refresh : 0;
+if (!is_string($mini_template) || $mini_template == '') {
+    $mini_template = $mini_standardTemplate;
+}
+if ($file !== null && !is_string($file)) {
+    $file = null;
+}
+// Parameter absichern: Teamnummern nur als Zahl, Liga-Datei nur als .l98 ohne Pfadsprung
+$a = (is_numeric($a) && $a >= 0) ? (int)$a : null;
+$b = (is_numeric($b) && $b >= 0) ? (int)$b : null;
+if ($file !== null && (str_contains($file, '..') || str_contains($file, '\\') || str_contains($file, "\0") || str_starts_with($file, '/') || !preg_match('/\.l98$/i', $file))) {
+    $file = null;
+}
+
+// Anzahl der Aufrufe, die aus dem Cache bedient werden (0 = Cache aus); Vorgabe aus config/mini/cfg.txt (cache_refresh)
+$mini_cache_refresh = isset($mini_cache_refresh) ? (int)$mini_cache_refresh : (isset($cfgarray['mini']['cache_refresh']) ? (int)$cfgarray['mini']['cache_refresh'] : 0);
 
 //generate cache-file-id
 $multi = md5($file . $archivFolder . $mini_template . $a . $b . $mini_anzahlSpiele);
@@ -100,32 +123,30 @@ $mini_cache_filename = PATH_TO_LMO . '/' . $diroutput . 'mini_' . $multi . '.txt
 $mini_cache_counter_filename = PATH_TO_LMO . '/' . $diroutput . 'mini_' . $multi . '_count.txt';
 $mini_cache_counter = 0;  //counter for cache hits
 
-if (!file_exists($mini_cache_counter_filename)) {
-    touch($mini_cache_counter_filename);
+if (is_readable($mini_cache_counter_filename)) {
+    $mini_cache_counter = intval(trim((string)file_get_contents($mini_cache_counter_filename)));
 }
-$mini_cache_counter_file = fopen($mini_cache_counter_filename, 'rb');
-$mini_cache_counter = intval(trim(fgets($mini_cache_counter_file)));
-fclose($mini_cache_counter_file);
 
-if (!file_exists($mini_cache_filename) ||
-    filemtime(PATH_TO_LMO . '/' . $dirliga . $file) > filemtime($mini_cache_filename) ||
-    $mini_cache_counter == 0 ||
-    $mini_cache_counter > $mini_cache_refresh) {  // not cached or cache limit reached->generate new view
-
-    //If IFRAME - complete HTML document
-    if (basename($_SERVER['PHP_SELF']) == 'lmo-mininext.php') {?>
-<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN"
-"http://www.w3.org/TR/html4/loose.dtd">
+// If IFRAME - complete HTML document
+if (basename($_SERVER['PHP_SELF']) == 'lmo-mininext.php') {?>
+<!DOCTYPE html>
 <html>
 <head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>LMO Nextgame</title>
-  <meta http-equiv="Content-Type" content="text/html; charset=utf-8" >
   <style type="text/css">
-    html,body {margin:0;padding:0;background:transparent;}
+html,body {margin:0;padding:0;background:transparent;}
   </style>
 </head>
 <body><?php
-    }
+}
+
+if (!file_exists($mini_cache_filename) ||
+    @filemtime(PATH_TO_LMO . '/' . $dirliga . $file) > filemtime($mini_cache_filename) ||
+    $mini_cache_counter == 0 ||
+    $mini_cache_counter > $mini_cache_refresh) {  // not cached or cache limit reached->generate new view
+
 
     $template = new HTML_Template_IT($template_folder);  // folder
     $template->loadTemplatefile($mini_template);
@@ -377,24 +398,20 @@ if (!file_exists($mini_cache_filename) ||
         $mini_output = $template->get();
 
         //save cache file
-        if ($mini_cache_file = fopen(PATH_TO_LMO . '/' . $diroutput . 'mini_' . $multi . '.txt', 'wb')) {
+        if ($mini_cache_file = @fopen(PATH_TO_LMO . '/' . $diroutput . 'mini_' . $multi . '.txt', 'wb')) {
             fwrite($mini_cache_file, $mini_output);
             fclose($mini_cache_file);
         }
         //reset cache counter
-        $mini_cache_counter_file = fopen(PATH_TO_LMO . '/' . $diroutput . 'mini_' . $multi . '_count.txt', 'wb');
-        fwrite($mini_cache_counter_file, '1');
-        fclose($mini_cache_counter_file);
+        if ($mini_cache_counter_file = @fopen(PATH_TO_LMO . '/' . $diroutput . 'mini_' . $multi . '_count.txt', 'wb')) {
+            fwrite($mini_cache_counter_file, '1');
+            fclose($mini_cache_counter_file);
+        }
 
         echo $mini_output;
     } else {
         echo getMessage($text['mini'][5], true);
     } // if file
-    // If IFRAME - complete HTML document
-    if (basename($_SERVER['PHP_SELF']) == 'lmo-mininext.php') {?>
-</body>
-</html><?php
-    }
 } else {  //get cache
     if ($mini_cache_file = fopen($mini_cache_filename, 'rb')) {
         fpassthru($mini_cache_file);
@@ -402,7 +419,14 @@ if (!file_exists($mini_cache_filename) ||
     }
     //increment cache counter
 
-    $mini_cache_counter_file = fopen(PATH_TO_LMO . '/' . $diroutput . 'mini_' . $multi . '_count.txt', 'wb');
-    fwrite($mini_cache_counter_file, ++$mini_cache_counter);
-    fclose($mini_cache_counter_file);
+    if ($mini_cache_counter_file = @fopen(PATH_TO_LMO . '/' . $diroutput . 'mini_' . $multi . '_count.txt', 'wb')) {
+        fwrite($mini_cache_counter_file, ++$mini_cache_counter);
+        fclose($mini_cache_counter_file);
+    }
+}
+
+// If IFRAME - close the complete HTML document (also for cached output)
+if (basename($_SERVER['PHP_SELF']) == 'lmo-mininext.php') {?>
+</body>
+</html><?php
 }
