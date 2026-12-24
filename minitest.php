@@ -26,7 +26,7 @@ $mini_anzahlSpiele = 4;           // Anzahl der zuerst sichtbaren Spiele
     li.lost, li.win, li.draw { font-size: 8pt; }
     .nextgame .win { color: #090; }
     .nextgame .draw { color: #999; }
-    .nextgame .noResult { color: #000; }
+    .nextgame .noResult { color: inherit; }
     .nextgame .result { font-weight: bold; font-size: 100%; }
     .nextgame ul { margin: 0.1em 0; padding: 0; list-style: none; }
     .nextgame caption { color: #D8E4EC; background: #889CB0; font-weight: bold; padding: 0.2em; margin-top: 6px; border-radius: 0.3em; }
