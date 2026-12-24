@@ -27,3 +27,14 @@ Einstellung "Anzahl zuerst sichtbarer Spiele" (Standard 4), Priorität wie bei d
 
 Zusatz: includes/PEAR.php
   - get_class() ohne Argument (in PHP 8.3 deprecated) durch __CLASS__ ersetzt (Zeilen 222 und 235), Verhalten identisch.
+
+Update 24.12.2026: Angleichung an die aktuelle LMO-Version (henshingly)
+  addon/mini/lmo-mininext.php
+  - Parameter werden geprüft: file (nur .l98, kein Pfadsprung), folder, a und b (nur Zahlen),
+    Array-Parameter (z.B. ?file[]=x) werden verworfen.
+  - cache_refresh wird aus config/mini/cfg.txt gelesen (0 = Cache aus); ein Wert aus dem include hat Vorrang.
+  - Cache-Zähler ohne touch/fopen-Warnungen, wenn der Ausgabeordner nicht beschreibbar ist.
+  - Iframe-Aufruf: HTML5-Kopf (DOCTYPE, meta charset, viewport); Kopf und Schluss werden jetzt auch
+    bei Ausgabe aus dem Cache ausgegeben (vorher fehlten sie bei einem Cache-Treffer).
+  minitest.php
+  - .noResult: Schriftfarbe inherit statt #000 (lesbar auf dunklen Seiten).
