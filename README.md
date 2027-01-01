@@ -1,7 +1,7 @@
 [<img src="https://www.vest-sport.de/forum_files/addon_mininext_hack.svg">](https://www.vest-sport.de/forum/)
 
-[![GitHub release](https://img.shields.io/github/release/henshingly/mininext_jquery_by_marcus?include_prereleases=&sort=semver&color=blue)](https://github.com/henshingly/mininext_jquery_by_marcus/releases/)
-[![download-badge](https://img.shields.io/github/downloads/henshingly/mininext_jquery_by_marcus/total.svg?style=flat-square "Download status")](https://github.com/henshingly/mininext_jquery_by_marcus/releases/latest "Download status")
+[![GitHub release](https://img.shields.io/github/release/liga-manager-online/lmo_view_lmo-mininext-plus?include_prereleases=&sort=semver&color=blue)](https://github.com/liga-manager-online/lmo_view_lmo-mininext-plus/releases/)
+[![download-badge](https://img.shields.io/github/downloads/liga-manager-online/lmo_view_lmo-mininext-plus/total.svg?style=flat-square "Download status")](https://github.com/liga-manager-online/lmo_view_lmo-mininext-plus/releases/latest "Download status")
 [![Donate](https://img.shields.io/badge/-Buy%20me%20a%20coffee-brown.svg)](https://paypal.me/LMOforum)
 # mininext - Archiv-Spiele ein- und ausblenden
 
