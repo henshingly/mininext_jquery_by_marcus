@@ -38,8 +38,8 @@ Diese Version ist für **PHP 8** und die aktuelle LMO-Version (lmo_php8) überar
 
 ## Installation
 
-1. Die Ordner `addon`, `template`, `img` und `lang` in das LMO-Verzeichnis kopieren (Struktur beibehalten, vorhandene Dateien überschreiben). Wer `lmo-mininext.php` oder die Sprachdateien angepasst hat, sollte vorher eine Sicherung machen.
-2. `minitest.php` ins LMO-Hauptverzeichnis kopieren und oben anpassen:
+1. Die Ordner `addon`, `template`, `img` und `lang` aus dem Ordner `lmo` des Downloads in das LMO-Verzeichnis kopieren (Struktur beibehalten, vorhandene Dateien überschreiben). Wer `lmo-mininext.php` oder die Sprachdateien angepasst hat, sollte vorher eine Sicherung machen.
+2. `minitest.php` (ebenfalls im Ordner `lmo`) ins LMO-Hauptverzeichnis kopieren und oben anpassen:
 
    ```php
    $file = 'LIGENFILE.l98';        // Ligadatei

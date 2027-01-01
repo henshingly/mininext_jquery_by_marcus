@@ -1,0 +1,4 @@
+# Release/ZIP download (git archive): only the folder lmo is packed
+/* export-ignore
+/lmo -export-ignore
+/lmo/** -export-ignore
