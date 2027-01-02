@@ -30,7 +30,7 @@ $mini_anzahlSpiele = 4;           // Anzahl der zuerst sichtbaren Spiele
     .nextgame .result { font-weight: bold; font-size: 100%; }
     .nextgame ul { margin: 0.1em 0; padding: 0; list-style: none; }
     .nextgame caption { color: #D8E4EC; background: #889CB0; font-weight: bold; padding: 0.2em; margin-top: 6px; border-radius: 0.3em; }
-    .nextgame acronym { cursor: help; border-bottom: 1px dotted; }
+    .nextgame abbr { cursor: help; border-bottom: 1px dotted; }
     .nextgame small { font-size: 11px; }
   </style>
 </head>
